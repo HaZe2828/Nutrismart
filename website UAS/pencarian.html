@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pencarian Gizi & Daily Nutrition Tracker - NutriSmart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
+
+    <div id="header-placeholder"></div>
+
+    <main class="container" style="margin-top: 100px; padding-bottom: 60px;">
+        
+        <!-- Hero Section -->
+        <section class="pencarian-hero fade-in">
+            <h1><i class="fa-solid fa-magnifying-glass-chart"></i> Pencarian Gizi & Tracker Harian</h1>
+            <p>Cari kandungan kalori & nutrisi makanan/minuman Anda, catat konsumsi harian, dan pantau batas aman kesehatan dengan <strong>Early Warning System Standar Kemenkes RI</strong>.</p>
+        </section>
+
+        <!-- Early Warning System (EWS) Alert Banner -->
+        <div id="ews-banner" class="ews-alert-banner safe fade-in">
+            <div class="ews-icon-circle" id="ews-icon">
+                <i class="fa-solid fa-shield-heart"></i>
+            </div>
+            <div class="ews-alert-text">
+                <h3 id="ews-title">Status Asupan Gizi: Seimbang & Aman</h3>
+                <p id="ews-desc">Asupan kalori dan nutrisi Anda hari ini masih dalam batas aman Angka Kecukupan Gizi (AKG) Kemenkes RI.</p>
+                <div class="ews-risk-tags" id="ews-tags" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Dashboard Tracker Harian (4 Macro Metrics) -->
+        <section class="tracker-wrapper fade-in">
+            <div class="tracker-header-row">
+                <div class="tracker-header-left">
+                    <h2><i class="fa-solid fa-calendar-day" style="color: #002bb7;"></i> Tracker Konsumsi 1 Hari</h2>
+                    <div id="active-target-badge-container" class="active-target-badge-container"></div>
+                </div>
+                <div class="tracker-header-controls">
+                    <button type="button" id="btn-toggle-target" class="btn-toggle-target" onclick="toggleTargetConfigCard()">
+                        <i class="fa-solid fa-sliders"></i> <span id="btn-target-toggle-label">Atur Target Kebutuhan (Harris-Benedict)</span>
+                    </button>
+                    <span class="tracker-date-badge" id="today-date-display"><i class="fa-regular fa-clock"></i> Hari Ini</span>
+                </div>
+            </div>
+
+            <!-- Panel Konfigurasi Target & Kalkulator Harris-Benedict -->
+            <div id="target-config-card" class="target-config-panel" style="display: none;">
+                <div class="target-panel-header">
+                    <div>
+                        <span class="target-panel-tag"><i class="fa-solid fa-calculator"></i> Kalkulator Gizi Klinis</span>
+                        <h3>Penetapan Target Kebutuhan Harian (Rumus Harris-Benedict)</h3>
+                        <p>Kebutuhan energi setiap individu unik. Masukkan data fisik (BB, TB, Usia) untuk menghitung batas maksimal kebutuhan kalori & makronutrisi harian Anda secara akurat.</p>
+                    </div>
+                    <button type="button" class="btn-close-panel" onclick="toggleTargetConfigCard(false)" title="Tutup panel">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Bagian 1: Form Data Fisik (BB, TB, Usia) -->
+                <div class="step-card">
+                    <div class="step-badge-title">
+                        <span class="step-num">1</span>
+                        <div>
+                            <h4>Masukkan Data Fisik (BB, TB, Usia)</h4>
+                            <p>Data ini wajib diisi sebelum menetapkan target kalori, lemak, karbohidrat, dan protein.</p>
+                        </div>
+                    </div>
+
+                    <form id="form-harris-benedict" onsubmit="handleFormHarrisBenedict(event)" class="hb-form-grid">
+                        <div class="form-group">
+                            <label for="hb-gender"><i class="fa-solid fa-venus-mars"></i> Jenis Kelamin *</label>
+                            <select id="hb-gender" required>
+                                <option value="male" selected>Pria</option>
+                                <option value="female">Wanita</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hb-bb"><i class="fa-solid fa-weight-scale"></i> Berat Badan (BB) *</label>
+                            <div class="input-unit-wrap">
+                                <input type="number" id="hb-bb" placeholder="Contoh: 65" min="20" max="250" step="0.1" required>
+                                <span class="unit-text">kg</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hb-tb"><i class="fa-solid fa-ruler-vertical"></i> Tinggi Badan (TB) *</label>
+                            <div class="input-unit-wrap">
+                                <input type="number" id="hb-tb" placeholder="Contoh: 170" min="50" max="250" step="0.5" required>
+                                <span class="unit-text">cm</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hb-usia"><i class="fa-solid fa-cake-candles"></i> Usia *</label>
+                            <div class="input-unit-wrap">
+                                <input type="number" id="hb-usia" placeholder="Contoh: 25" min="10" max="120" required>
+                                <span class="unit-text">tahun</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="hb-aktivitas"><i class="fa-solid fa-person-running"></i> Tingkat Aktivitas Harian *</label>
+                            <select id="hb-aktivitas" required>
+                                <option value="1.2">Jarang / Tidak Berolahraga (Sedentary) - Pengali 1.2</option>
+                                <option value="1.375">Aktivitas Ringan (Olahraga ringan 1-3 hari/minggu) - Pengali 1.375</option>
+                                <option value="1.55" selected>Aktivitas Sedang (Olahraga sedang 3-5 hari/minggu) - Pengali 1.55</option>
+                                <option value="1.725">Aktivitas Berat (Olahraga berat 6-7 hari/minggu) - Pengali 1.725</option>
+                                <option value="1.9">Sangat Berat (Aktivitas fisik berat 2x sehari) - Pengali 1.9</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width" style="margin-top: 4px;">
+                            <button type="submit" class="btn-calc-hb">
+                                <i class="fa-solid fa-calculator"></i> Hitung Kebutuhan Maksimal (Harris-Benedict)
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Ringkasan Hasil Perhitungan Rumus -->
+                    <div id="hb-calc-summary" class="hb-calc-summary" style="display: none;">
+                        <div class="hb-result-box bmr">
+                            <span class="hb-result-lbl"><i class="fa-solid fa-fire"></i> BMR (Metabolisme Basal)</span>
+                            <div class="hb-result-val"><span id="hb-res-bmr">0</span> <small>kkal/hari</small></div>
+                            <span class="hb-result-sub">Energi minimal organ vital saat istirahat</span>
+                        </div>
+                        <div class="hb-result-box tdee">
+                            <span class="hb-result-lbl"><i class="fa-solid fa-bolt"></i> TDEE (Kebutuhan Maksimal Sehari)</span>
+                            <div class="hb-result-val"><span id="hb-res-tdee">0</span> <small>kkal/hari</small></div>
+                            <span class="hb-result-sub">Batas maksimal pengeluaran energi harian</span>
+                        </div>
+                        <div class="hb-formula-note">
+                            <strong><i class="fa-solid fa-circle-info"></i> Formula Harris-Benedict yang Diterapkan:</strong>
+                            <p id="hb-formula-text">BMR dihitung dengan rumus Revised Harris-Benedict lalu dikalikan dengan faktor aktivitas harian.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian 2: Tabel untuk Memasukan Kalori, Lemak Total, Karbohidrat dan Protein -->
+                <div class="step-card" style="margin-top: 20px;">
+                    <div class="step-badge-title">
+                        <span class="step-num">2</span>
+                        <div>
+                            <h4>Tabel Penetapan Target: Kalori, Lemak Total, Karbohidrat & Protein</h4>
+                            <p>Sebelum menetapkan target, Anda harus memasukkan data BB, TB, dan Usia di atas. Setelah dihitung, hasil maksimal harian akan otomatis mengisi tabel ini dan dapat Anda sesuaikan.</p>
+                        </div>
+                    </div>
+
+                    <!-- Notifikasi Kunci (sebelum hitung) / Status Buka (setelah hitung) -->
+                    <div id="hb-table-banner" class="hb-table-banner locked">
+                        <i class="fa-solid fa-lock" id="hb-banner-icon"></i>
+                        <span id="hb-banner-text">Tabel terkunci. Silakan masukkan data <strong>BB, TB, dan Usia</strong> pada Langkah 1 di atas lalu klik <strong>"Hitung Kebutuhan Maksimal"</strong> untuk menetapkan target gizi Anda.</span>
+                    </div>
+
+                    <div class="table-responsive-wrapper">
+                        <table class="macro-target-table">
+                            <thead>
+                                <tr>
+                                    <th>Makronutrisi</th>
+                                    <th>Rekomendasi Harris-Benedict (Maksimal Sehari)</th>
+                                    <th style="min-width: 180px;">Target yang Ditetapkan (Input)</th>
+                                    <th>Satuan</th>
+                                    <th>Anjuran Proporsi Gizi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="macro-table-col">
+                                            <span class="macro-dot cal"><i class="fa-solid fa-fire"></i></span>
+                                            <div>
+                                                <strong>Kalori Total</strong>
+                                                <small>Energi Harian Total</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><strong id="hb-rec-cal" class="hb-val-cell">-</strong></td>
+                                    <td>
+                                        <div class="input-unit-cell">
+                                            <input type="number" id="input-target-cal" class="table-input-field" placeholder="0" min="500" max="6000" disabled required>
+                                            <span class="cell-unit">kkal</span>
+                                        </div>
+                                    </td>
+                                    <td>kkal / hari</td>
+                                    <td><span class="badge-ratio ratio-cal">100% TDEE</span> Batas Maksimal Energi</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="macro-table-col">
+                                            <span class="macro-dot fat"><i class="fa-solid fa-droplet"></i></span>
+                                            <div>
+                                                <strong>Lemak Total</strong>
+                                                <small>Lipid & Asam Lemak</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><strong id="hb-rec-fat" class="hb-val-cell">-</strong></td>
+                                    <td>
+                                        <div class="input-unit-cell">
+                                            <input type="number" id="input-target-fat" class="table-input-field" placeholder="0" min="10" max="300" step="0.5" disabled required>
+                                            <span class="cell-unit">gram</span>
+                                        </div>
+                                    </td>
+                                    <td>gram / hari</td>
+                                    <td><span class="badge-ratio ratio-fat">20% - 25%</span> Anjuran GGL Kemenkes</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="macro-table-col">
+                                            <span class="macro-dot carb"><i class="fa-solid fa-bowl-rice"></i></span>
+                                            <div>
+                                                <strong>Karbohidrat</strong>
+                                                <small>Glukosa & Karbohidrat</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><strong id="hb-rec-carb" class="hb-val-cell">-</strong></td>
+                                    <td>
+                                        <div class="input-unit-cell">
+                                            <input type="number" id="input-target-carb" class="table-input-field" placeholder="0" min="20" max="1000" step="1" disabled required>
+                                            <span class="cell-unit">gram</span>
+                                        </div>
+                                    </td>
+                                    <td>gram / hari</td>
+                                    <td><span class="badge-ratio ratio-carb">55% - 65%</span> Bahan Bakar Utama Tubuh</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="macro-table-col">
+                                            <span class="macro-dot prot"><i class="fa-solid fa-drumstick-bite"></i></span>
+                                            <div>
+                                                <strong>Protein</strong>
+                                                <small>Asam Amino & Otot</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><strong id="hb-rec-prot" class="hb-val-cell">-</strong></td>
+                                    <td>
+                                        <div class="input-unit-cell">
+                                            <input type="number" id="input-target-prot" class="table-input-field" placeholder="0" min="15" max="400" step="1" disabled required>
+                                            <span class="cell-unit">gram</span>
+                                        </div>
+                                    </td>
+                                    <td>gram / hari</td>
+                                    <td><span class="badge-ratio ratio-prot">10% - 15%</span> Regenerasi Sel & Imun</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Tombol Aksi Penetapan Target -->
+                    <div class="target-actions-bar">
+                        <button type="button" id="btn-tetapkan-target" class="btn-save-target" onclick="tetapkanTargetKebutuhan()" disabled>
+                            <i class="fa-solid fa-floppy-disk"></i> Tetapkan Target Kebutuhan Harian
+                        </button>
+                        <button type="button" class="btn-reset-standard" onclick="resetTargetKeStandar()">
+                            <i class="fa-solid fa-rotate-left"></i> Gunakan Standar Kemenkes RI (2.150 kkal)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="macro-grid-container">
+                <!-- Kalori -->
+                <div class="macro-stat-card" id="card-cal">
+                    <div class="macro-card-head">
+                        <span class="macro-card-label"><i class="fa-solid fa-fire text-danger"></i> Kalori Total</span>
+                        <span class="macro-status-pill pill-green" id="badge-cal">Aman</span>
+                    </div>
+                    <div class="macro-numbers">
+                        <span class="macro-current-val" id="val-cal">0</span>
+                        <span class="macro-target-val" id="target-display-cal">/ 2.150 kkal</span>
+                    </div>
+                    <div class="macro-bar-track">
+                        <div class="macro-bar-fill bar-green" id="bar-cal" style="width: 0%;"></div>
+                    </div>
+                    <div class="macro-footer-info">
+                        <span id="percent-cal">0% AKG</span>
+                        <span id="target-info-cal">Batas: 2.150 kkal</span>
+                    </div>
+                </div>
+
+                <!-- Lemak -->
+                <div class="macro-stat-card" id="card-fat">
+                    <div class="macro-card-head">
+                        <span class="macro-card-label"><i class="fa-solid fa-droplet text-warning"></i> Lemak Total</span>
+                        <span class="macro-status-pill pill-green" id="badge-fat">Aman</span>
+                    </div>
+                    <div class="macro-numbers">
+                        <span class="macro-current-val" id="val-fat">0</span>
+                        <span class="macro-target-val" id="target-display-fat">/ 67 g</span>
+                    </div>
+                    <div class="macro-bar-track">
+                        <div class="macro-bar-fill bar-green" id="bar-fat" style="width: 0%;"></div>
+                    </div>
+                    <div class="macro-footer-info">
+                        <span id="percent-fat">0% Batas</span>
+                        <span id="target-info-fat">Max Anjuran GGL: 67g</span>
+                    </div>
+                </div>
+
+                <!-- Karbohidrat -->
+                <div class="macro-stat-card" id="card-carb">
+                    <div class="macro-card-head">
+                        <span class="macro-card-label"><i class="fa-solid fa-bowl-rice text-primary"></i> Karbohidrat</span>
+                        <span class="macro-status-pill pill-green" id="badge-carb">Aman</span>
+                    </div>
+                    <div class="macro-numbers">
+                        <span class="macro-current-val" id="val-carb">0</span>
+                        <span class="macro-target-val" id="target-display-carb">/ 300 g</span>
+                    </div>
+                    <div class="macro-bar-track">
+                        <div class="macro-bar-fill bar-green" id="bar-carb" style="width: 0%;"></div>
+                    </div>
+                    <div class="macro-footer-info">
+                        <span id="percent-carb">0% AKG</span>
+                        <span id="target-info-carb">Target: 300g</span>
+                    </div>
+                </div>
+
+                <!-- Protein -->
+                <div class="macro-stat-card" id="card-prot">
+                    <div class="macro-card-head">
+                        <span class="macro-card-label"><i class="fa-solid fa-drumstick-bite text-success"></i> Protein</span>
+                        <span class="macro-status-pill pill-green" id="badge-prot">Aman</span>
+                    </div>
+                    <div class="macro-numbers">
+                        <span class="macro-current-val" id="val-prot">0</span>
+                        <span class="macro-target-val" id="target-display-prot">/ 65 g</span>
+                    </div>
+                    <div class="macro-bar-track">
+                        <div class="macro-bar-fill bar-green" id="bar-prot" style="width: 0%;"></div>
+                    </div>
+                    <div class="macro-footer-info">
+                        <span id="percent-prot">0% AKG</span>
+                        <span id="target-info-prot">Target: 65g</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rincian Daftar Makanan Hari Ini -->
+            <div class="daily-log-section">
+                <div class="daily-log-header">
+                    <h3><i class="fa-solid fa-list-check"></i> Makanan & Minuman Terkonsumsi Hari Ini</h3>
+                    <button type="button" class="btn-reset-tracker" onclick="resetKonsumsiHarian()">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Hari Baru
+                    </button>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="food-log-table">
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>Nama Makanan / Minuman</th>
+                                <th>Porsi</th>
+                                <th>Kalori</th>
+                                <th>Lemak</th>
+                                <th>Karbo</th>
+                                <th>Protein</th>
+                                <th style="text-align: center;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="food-log-tbody">
+                            <!-- Diisi secara dinamis oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="empty-log-state" class="empty-log-state">
+                    <i class="fa-solid fa-utensils"></i>
+                    <p>Belum ada makanan/minuman yang dicatat hari ini.<br>Gunakan pencarian di bawah untuk mulai menambahkan!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Bar & Food Input -->
+        <section class="search-box-container fade-in">
+            <h2 class="section-subtitle"><i class="fa-solid fa-utensils text-primary"></i> Cari Makanan & Minuman</h2>
+            <form id="form-pencarian" class="search-input-group" onsubmit="handleSearchSubmit(event)">
+                <input type="text" id="input-pencarian" placeholder="Ketik nama makanan atau minuman (misal: Nasi Goreng, Rendang, Es Teh, Boba)..." autocomplete="off" oninput="handleSearchInput(event)" required>
+                <button type="submit" class="btn-search-main">
+                    <i class="fa-solid fa-magnifying-glass"></i> Cari Gizi
+                </button>
+            </form>
+
+            <div class="quick-search-wrapper">
+                <span>Pencarian Populer:</span>
+                <button type="button" class="chip-btn" onclick="quickSearch('Nasi Putih')">Nasi Putih</button>
+                <button type="button" class="chip-btn" onclick="quickSearch('Ayam Goreng')">Ayam Goreng</button>
+                <button type="button" class="chip-btn" onclick="quickSearch('Rendang')">Rendang</button>
+                <button type="button" class="chip-btn" onclick="quickSearch('Bakso')">Bakso</button>
+                <button type="button" class="chip-btn" onclick="quickSearch('Telur')">Telur</button>
+                <button type="button" class="chip-btn" onclick="quickSearch('Seblak')">Seblak</button>
+                <button type="button" class="chip-btn" onclick="quickSearch('Kopi Susu')">Kopi Susu</button>
+                <button type="button" class="chip-btn" onclick="quickSearch('Es Teh Manis')">Es Teh Manis</button>
+                <button type="button" class="btn-manual-food" onclick="bukaModalManual()">
+                    <i class="fa-solid fa-plus-circle"></i> Masukan Makanan atau Minuman Baru
+                </button>
+            </div>
+        </section>
+
+        <!-- Hasil Pencarian Makanan -->
+        <section id="hasil-pencarian-section" class="results-section fade-in" style="display: none;">
+            <h3 class="section-subtitle">
+                <span>Hasil Pencarian: "<span id="keyword-display" style="color: #002bb7;"></span>"</span>
+                <span id="result-count" style="font-size: 13px; font-weight: normal; color: #64748b;"></span>
+            </h3>
+            
+            <div id="food-cards-grid" class="food-cards-grid">
+                <!-- Diisi secara dinamis -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Early Warning Alert (Popup Saat Limit Terlampaui) -->
+    <div id="modal-ews-alert" class="modal-overlay">
+        <div class="modal-card" style="border-top: 6px solid #ef4444;">
+            <button type="button" class="modal-close" onclick="tutupModalEws()">&times;</button>
+            <div style="text-align: center; margin-bottom: 15px;">
+                <i class="fa-solid fa-triangle-exclamation" style="font-size: 48px; color: #ef4444;"></i>
+                <h3 style="color: #991b1b; margin-top: 10px; font-size: 20px;">PERINGATAN DINI KESEHATAN</h3>
+                <p style="color: #64748b; font-size: 13px;">Standar Angka Kecukupan Gizi (AKG) Kemenkes RI</p>
+            </div>
+            
+            <div id="modal-ews-body" style="background: #fef2f2; border: 1px solid #fca5a5; padding: 14px; border-radius: 10px; margin-bottom: 15px; font-size: 13.5px; color: #7f1d1d; line-height: 1.6;">
+                <!-- Pesan Peringatan Detail -->
+            </div>
+
+            <div style="background: #f0fdf4; border: 1px solid #86efac; padding: 12px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 13px; color: #166534;">
+                <strong><i class="fa-solid fa-lightbulb"></i> Rekomendasi Ahli Gizi:</strong>
+                <ul style="margin: 6px 0 0 18px; padding: 0;">
+                    <li>Batasi makanan berminyak/santan dan minuman manis hari ini.</li>
+                    <li>Perbanyak konsumsi air putih (minimal 2 - 2.5 liter).</li>
+                    <li>Lakukan aktivitas fisik ringan/sedang selama 30 menit.</li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="width: 100%; border-radius: 10px;" onclick="tutupModalEws()">Saya Mengerti</button>
+        </div>
+    </div>
+
+    <!-- Modal Input Manual Makanan & Minuman Baru -->
+    <div id="modal-manual-food" class="modal-overlay">
+        <div class="modal-card">
+            <button type="button" class="modal-close" onclick="tutupModalManual()">&times;</button>
+            <h3 style="color: #002bb7; margin-bottom: 6px; font-size: 18px;"><i class="fa-solid fa-circle-plus"></i> Masukan Makanan atau Minuman Baru</h3>
+            <p style="color: #64748b; font-size: 13px; margin-bottom: 14px;">Makanan/minuman yang Anda masukkan akan otomatis tersimpan ke <strong>Database NutriSmart</strong> dan langsung dapat dicari kapan saja.</p>
+            
+            <form id="form-manual-food" onsubmit="handleManualFoodSubmit(event)">
+                <div class="manual-form-grid">
+                    <div class="form-group full">
+                        <label for="manual-nama">Nama Makanan / Minuman *</label>
+                        <input type="text" id="manual-nama" placeholder="Contoh: Es Campur Buatan Rumah" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="manual-waktu">Waktu Makan *</label>
+                        <select id="manual-waktu" required>
+                            <option value="Sarapan">Sarapan</option>
+                            <option value="Makan Siang" selected>Makan Siang</option>
+                            <option value="Makan Malam">Makan Malam</option>
+                            <option value="Camilan">Camilan & Minuman</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="manual-porsi">Porsi</label>
+                        <input type="text" id="manual-porsi" placeholder="Contoh: 1 mangkok" value="1 porsi">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="manual-cal">Kalori (kkal) *</label>
+                        <input type="number" id="manual-cal" placeholder="0" min="0" step="any" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="manual-fat">Lemak (gram)</label>
+                        <input type="number" id="manual-fat" placeholder="0" min="0" step="any" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="manual-carb">Karbohidrat (gram)</label>
+                        <input type="number" id="manual-carb" placeholder="0" min="0" step="any" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="manual-prot">Protein (gram)</label>
+                        <input type="number" id="manual-prot" placeholder="0" min="0" step="any" value="0">
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" style="flex: 1; border-radius: 8px; padding: 10px;" onclick="tutupModalManual()">Batal</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1; border-radius: 8px; padding: 10px;">Simpan ke Tracker</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi Pop-up -->
+    <div id="nutri-toast" class="nutri-toast">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-message">Makanan berhasil dicatat!</span>
+    </div>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
